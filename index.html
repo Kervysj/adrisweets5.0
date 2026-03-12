@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#d81b60">
+    <title>Adrisweets Pro</title>
+
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Adrisweets">
+    <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/3448/3448099.png">
+    
+    <link rel="manifest" href="data:application/json;base64,ewogICJuYW1lIjogIkFkcmlzd2VldHMgUHJvIiwKICAic2hvcnRfbmFtZSI6ICJBZHJpc3dlZXRzIiwKICAic3RhcnRfdXJsIjogIi4iLAogICJkaXNwbGF5IjogInN0YW5kYWxvbmUiLAogICJiYWNrZ3JvdW5kX2NvbG9yIjogIiNmNGY3ZjYiLAogICJ0aGVtZV9jb2xvciI6ICIjZDgxYjYwIiwKICAiaWNvbnMiOiBbCiAgICB7CiAgICAgICJzcmMiOiAiaHR0cHM6Ly9jZG4taWNvbnMtcG5nLmZsYXRpY29uLmNvbS81MTIvMzQ0OC8zNDQ4MDk5LnBuZyIsCiAgICAgICJzaXplcyI6ICI1MTJ4NTEyIiwKICAgICAgInR5cGUiOiAiaW1hZ2UvcG5nIgogICAgfQogIF0KfQ==">
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js"></script>
+
+    <style>
+        :root { --primario: #d81b60; --exito: #2e7d32; --azul: #007bff; --oscuro: #1a237e; --fondo: #f4f7f6; --blanco: #ffffff; --info: #607d8b; }
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--fondo); margin: 0; padding: 10px; color: #2c3e50; }
+        .container { max-width: 800px; margin: auto; }
+
+        .header-app { text-align: center; padding: 20px; background: white; border-radius: 20px; margin-bottom: 15px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+        .header-app h1 { font-size: 1.8rem; margin: 0; color: var(--primario); font-weight: 800; }
+        
+        .btn-top { background: #eee; border: none; padding: 8px 12px; border-radius: 10px; cursor: pointer; font-size: 11px; font-weight: bold; color: #666; margin: 2px; }
+
+        .card { background: var(--blanco); padding: 18px; border-radius: 20px; margin-bottom: 15px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+        h3 { font-size: 1rem; margin: 0 0 15px 0; color: var(--oscuro); border-bottom: 2px solid #f1f5f9; padding-bottom: 10px; }
+
+        .info-box { background: #eef2f7; padding: 12px; border-radius: 15px; font-size: 0.85rem; margin-bottom: 15px; border-left: 5px solid var(--info); }
+        
+        .dashboard { background: var(--oscuro); color: white; padding: 20px; border-radius: 18px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; text-align: center; }
+        .monto { font-size: 1.3rem; font-weight: 800; color: #00e676; display: block; }
+        .label-dash { font-size: 0.65rem; opacity: 0.8; letter-spacing: 1px; }
+        
+        .ganancia-neta-box { grid-column: span 2; background: rgba(255,255,255,0.1); padding: 12px; border-radius: 12px; border: 1px dashed #00e676; margin-top: 5px; }
+
+        .progress-bar { background: rgba(255,255,255,0.1); height: 10px; border-radius: 10px; margin: 8px 0; overflow: hidden; }
+        .progress-fill { background: var(--exito); height: 100%; width: 0%; transition: 0.5s; }
+
+        .grid-config { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; padding: 12px; background: #fff8e1; border-radius: 15px; }
+
+        .btn { width: 100%; padding: 15px; border-radius: 14px; border: none; font-weight: 700; cursor: pointer; color: white; margin-bottom: 10px; display: flex; align-items: center; justify-content: center; gap: 8px; }
+        .btn-azul { background: var(--azul); }
+        .btn-morado { background: var(--primario); }
+        .btn-pdf { background: #34495e; }
+
+        input, select, textarea { width: 100%; padding: 12px; border: 2px solid #edf2f7; border-radius: 12px; font-size: 16px; background: #f8fafc; }
+        label { font-size: 0.65rem; font-weight: 700; color: #7f8c8d; text-transform: uppercase; display: block; margin-bottom: 4px; }
+
+        .receta-list { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 5px; }
+        .receta-tag { flex: 0 0 auto; background: #f1f5f9; padding: 8px 12px; border-radius: 12px; font-size: 0.85rem; font-weight: 600; cursor: pointer; display: flex; align-items: center; }
+
+        #modalCarga { display: none; position: fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.7); z-index:2000; align-items:flex-end; }
+        .modal-content { background:white; padding:20px; border-radius:25px 25px 0 0; width:100%; max-height:90vh; overflow-y:auto; }
+        
+        .editable-input { width: 65px !important; padding: 5px !important; text-align: center; border: 1px solid #ddd !important; border-radius: 5px !important; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header-app">
+        <h1>Adrisweets Pro</h1>
+        <div style="margin-top: 8px;">
+            <button class="btn-top" onclick="nuevaReceta()">✨ Limpiar</button>
+            <button class="btn-top" onclick="exportarBackup()">📤 Guardar Backup</button>
+            <button class="btn-top" onclick="document.getElementById('fileBackup').click()">📥 Cargar Backup</button>
+            <input type="file" id="fileBackup" style="display:none" onchange="importarBackup(event)">
+        </div>
+    </div>
+
+    <div class="card">
+        <details class="info-box">
+            <summary>📖 Guía de Costos y Punto de Equilibrio</summary>
+            <p><strong>• Mano de Obra:</strong> Tu tiempo tiene valor. Cobra por él.</p>
+            <p><strong>• Gastos Fijos:</strong> Servicios y local que pagas siempre.</p>
+            <p><strong>• Ganancia Limpia:</strong> Lo que te queda después de pagar todos los gastos anteriores.</p>
+        </details>
+    </div>
+
+    <div class="card">
+        <h3>📂 Mis Recetas Guardadas</h3>
+        <div id="listaRecetas" class="receta-list"></div>
+    </div>
+
+    <div class="card">
+        <label>Nombre de la Receta</label>
+        <input type="text" id="nombrePostre" placeholder="Ej: Torta Esponjosa" style="margin-bottom: 10px;">
+        <label>⚡ Lista de Ingredientes</label>
+        <textarea id="listaRapida" placeholder="Escribe ingredientes uno por línea..." style="height: 60px; margin-bottom: 10px;"></textarea>
+        <button onclick="abrirModalCarga()" class="btn btn-azul">🚀 Configurar Insumos</button>
+    </div>
+
+    <div class="card">
+        <div class="dashboard">
+            <div><span class="label-dash">COSTO TOTAL PROD.</span><span class="monto" id="resCostoTotal">$0.00</span></div>
+            <div><span class="label-dash">VENTA POR PORCIÓN</span><span class="monto" id="resVentaPorcion">$0.00</span></div>
+            
+            <div class="ganancia-neta-box">
+                <span class="label-dash">💰 GANANCIA LIMPIA SI VENDES TODO:</span>
+                <span class="monto" id="resGananciaLimpia">$0.00</span>
+            </div>
+
+            <div style="grid-column: span 2; text-align: left; padding: 10px; background: rgba(0,0,0,0.2); border-radius: 10px;">
+                <div style="display: flex; justify-content: space-between;">
+                    <span class="label-dash">PROGRESO DE VENTA</span>
+                    <span id="txtProgreso" style="color: #00e676; font-weight: bold; font-size: 0.8rem;">0/0</span>
+                </div>
+                <div class="progress-bar"><div id="barFill" class="progress-fill"></div></div>
+                <small id="txtFalta" style="font-size: 0.6rem; opacity: 0.8;"></small>
+            </div>
+        </div>
+        
+        <div class="grid-config">
+            <div><label>🍰 PORCIONES QUE SALEN</label><input type="number" id="numPorciones" value="10" oninput="actualizar()"></div>
+            <div><label>✅ VENDIDAS</label><input type="number" id="yaVendidos" value="0" oninput="actualizar()" style="background:#e8f5e9;"></div>
+            <div><label>Mano de Obra %</label><input type="number" id="pManoObra" value="20" oninput="actualizar()"></div>
+            <div><label>Gastos Fijos %</label><input type="number" id="pGastosFijos" value="10" oninput="actualizar()"></div>
+            <div style="grid-column: span 2;"><label>Margen Ganancia %</label><input type="number" id="pGanancia" value="35" oninput="actualizar()"></div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h3>📋 Detalle de Insumos</h3>
+        <div style="overflow-x: auto;">
+            <table style="width: 100%; border-collapse: collapse; font-size: 0.8rem;">
+                <thead><tr style="text-align: left; border-bottom: 2px solid #eee;">
+                    <th>Ingrediente</th><th>Costo U.</th><th>Uso</th><th>Total</th><th></th>
+                </tr></thead>
+                <tbody id="cuerpoPrincipal"></tbody>
+            </table>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 20px;">
+            <button onclick="guardarReceta()" class="btn btn-morado">💾 Guardar Receta</button>
+            <button onclick="generarPDFPro()" class="btn btn-pdf">📄 PDF Detallado</button>
+        </div>
+    </div>
+</div>
+
+<div id="modalCarga"><div class="modal-content"><div id="cuerpoModal"></div><button onclick="procesarModal()" class="btn btn-azul">✅ Cargar</button><button onclick="cerrarModal()" class="btn" style="background:#eee; color:#666;">Cerrar</button></div></div>
+
+<script>
+    // Registro de Service Worker para que sea instalable
+    if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('data:application/javascript;base64,c2VsZi5hZGRFdmVudExpc3RlbmVyKCdmZXRjaCcsIGV2ZW50ID0+IHsgfSk7');
+    }
+
+    let items = [];
+
+    function actualizar() {
+        let baseInsumos = items.reduce((a, b) => a + (b.costoU * b.uso), 0);
+        let mo = (parseFloat(document.getElementById('pManoObra').value)||0)/100;
+        let gf = (parseFloat(document.getElementById('pGastosFijos').value)||0)/100;
+        let ga = (parseFloat(document.getElementById('pGanancia').value)||0)/100;
+        let porciones = parseFloat(document.getElementById('numPorciones').value) || 1;
+        let vendidos = parseFloat(document.getElementById('yaVendidos').value) || 0;
+        
+        let costoTotal = baseInsumos + (baseInsumos * mo) + (baseInsumos * gf);
+        let ventaTotal = costoTotal / (1 - ga);
+        let gananciaLimpia = ventaTotal - costoTotal;
+
+        document.getElementById('resCostoTotal').innerText = "$" + costoTotal.toFixed(2);
+        document.getElementById('resVentaPorcion').innerText = "$" + (ventaTotal / porciones).toFixed(2);
+        document.getElementById('resGananciaLimpia').innerText = "$" + gananciaLimpia.toFixed(2);
+
+        let p = (vendidos / porciones) * 100;
+        document.getElementById('barFill').style.width = Math.min(p, 100) + "%";
+        document.getElementById('txtProgreso').innerText = `${vendidos} / ${porciones}`;
+        let gananciaLograda = (gananciaLimpia / porciones) * vendidos;
+        document.getElementById('txtFalta').innerText = `Llevas $${gananciaLograda.toFixed(2)} de ganancia real.`;
+    }
+
+    function render() {
+        let h = "";
+        items.forEach((it, i) => {
+            h += `<tr style="border-bottom: 1px solid #eee;">
+                <td><strong>${it.nombre}</strong><br><small>${it.unidad}</small></td>
+                <td><input type="number" class="editable-input" value="${it.costoU.toFixed(4)}" oninput="items[${i}].costoU=parseFloat(this.value); actualizar();"></td>
+                <td><input type="number" class="editable-input" value="${it.uso}" oninput="items[${i}].uso=parseFloat(this.value); actualizar();"></td>
+                <td style="font-weight:bold;">$${(it.costoU * it.uso).toFixed(2)}</td>
+                <td onclick="items.splice(${i},1); render();" style="color:red; cursor:pointer;">✕</td>
+            </tr>`;
+        });
+        document.getElementById('cuerpoPrincipal').innerHTML = h;
+        actualizar();
+    }
+
+    function abrirModalCarga() {
+        let noms = document.getElementById('listaRapida').value.split('\n').filter(n => n.trim() !== "");
+        let h = "";
+        noms.forEach(nom => {
+            h += `<div style="background:#f8fafc; padding:10px; border-radius:10px; margin-bottom:10px; border:1px solid #eee;">
+                <strong>📍 ${nom}</strong>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:5px; margin-top:5px;">
+                    <input type="number" class="m-p" placeholder="Precio Pack">
+                    <input type="number" class="m-t" placeholder="Cant. Pack">
+                    <input type="number" class="m-u" placeholder="Uso Receta">
+                    <select class="m-un"><option value="gr">gr</option><option value="ml">ml</option><option value="und">und</option></select>
+                </div>
+            </div>`;
+        });
+        document.getElementById('cuerpoModal').innerHTML = h;
+        document.getElementById('modalCarga').style.display = "flex";
+    }
+
+    function procesarModal() {
+        document.querySelectorAll("#cuerpoModal > div").forEach(div => {
+            let n = div.querySelector("strong").innerText.replace("📍 ", "");
+            let p = parseFloat(div.querySelector(".m-p").value) || 0;
+            let t = parseFloat(div.querySelector(".m-t").value) || 1;
+            let u = parseFloat(div.querySelector(".m-u").value) || 0;
+            if(p > 0) items.push({ nombre: n, costoU: p/t, uso: u, unidad: div.querySelector(".m-un").value });
+        });
+        render(); cerrarModal(); document.getElementById('listaRapida').value="";
+    }
+
+    function cerrarModal() { document.getElementById('modalCarga').style.display = "none"; }
+
+    function guardarReceta() {
+        let n = document.getElementById('nombrePostre').value; if(!n) return alert("Ponle nombre");
+        let r = JSON.parse(localStorage.getItem('recetasPasteleria') || '{}');
+        r[n] = { items, mo: document.getElementById('pManoObra').value, gf: document.getElementById('pGastosFijos').value, ga: document.getElementById('pGanancia').value, por: document.getElementById('numPorciones').value, vendidos: document.getElementById('yaVendidos').value };
+        localStorage.setItem('recetasPasteleria', JSON.stringify(r));
+        mostrarRecetasGuardadas(); alert("¡Guardada!");
+    }
+
+    function mostrarRecetasGuardadas() {
+        let r = JSON.parse(localStorage.getItem('recetasPasteleria') || '{}');
+        let cont = document.getElementById('listaRecetas'); cont.innerHTML = "";
+        Object.keys(r).forEach(n => {
+            let div = document.createElement('div'); div.className = "receta-tag";
+            div.innerHTML = `<span onclick="cargarReceta('${n}')">🧁 ${n}</span> <b onclick="eliminarReceta('${n}')" style="margin-left:8px; color:red">✕</b>`;
+            cont.appendChild(div);
+        });
+    }
+
+    function cargarReceta(n) {
+        let r = JSON.parse(localStorage.getItem('recetasPasteleria'))[n];
+        document.getElementById('nombrePostre').value = n;
+        document.getElementById('pManoObra').value = r.mo; document.getElementById('pGastosFijos').value = r.gf;
+        document.getElementById('pGanancia').value = r.ga; document.getElementById('numPorciones').value = r.por || 1;
+        document.getElementById('yaVendidos').value = r.vendidos || 0;
+        items = r.items; render();
+    }
+
+    function eliminarReceta(n) {
+        let r = JSON.parse(localStorage.getItem('recetasPasteleria'));
+        delete r[n]; localStorage.setItem('recetasPasteleria', JSON.stringify(r));
+        mostrarRecetasGuardadas();
+    }
+
+    function exportarBackup() {
+        let blob = new Blob([localStorage.getItem('recetasPasteleria')], {type: "application/json"});
+        let a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = "backup_adrisweets.json"; a.click();
+    }
+
+    function importarBackup(e) {
+        let reader = new FileReader();
+        reader.onload = (event) => { localStorage.setItem('recetasPasteleria', event.target.result); mostrarRecetasGuardadas(); alert("¡Restaurado!"); };
+        reader.readAsText(e.target.files[0]);
+    }
+
+    function generarPDFPro() {
+        const { jsPDF } = window.jspdf; const doc = new jsPDF();
+        doc.setFillColor(216, 27, 96); doc.rect(0, 0, 210, 40, 'F');
+        doc.setTextColor(255, 255, 255); doc.setFontSize(22); doc.text("REPORTE ADRISWEETS PRO", 15, 25);
+        doc.autoTable({
+            startY: 50,
+            head: [['INGREDIENTE', 'UNIT', 'COSTO U.', 'CANT.', 'TOTAL']],
+            body: items.map(it => [it.nombre, it.unidad, `$${it.costoU.toFixed(2)}`, it.uso, `$${(it.costoU*it.uso).toFixed(2)}`]),
+            headStyles: { fillColor: [26, 35, 126] }
+        });
+        doc.save(`Receta_${document.getElementById('nombrePostre').value}.pdf`);
+    }
+
+    function nuevaReceta() { items = []; document.getElementById('nombrePostre').value=""; render(); }
+    window.onload = mostrarRecetasGuardadas;
+</script>
+</body>
+</html>
